@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaç Gün Yaşadım? Doğum Tarihine Göre Gün, Hafta ve Hayat Takvimi</title>
+<meta name="description" content="Doğum tarihini gir: kaç gün ve kaç hafta yaşadığını, tam yaşını, sonraki doğum gününü ve 10.000. gününün tarihini hemen gör. Hayatını haftalarla incele.">
+<link rel="canonical" href="https://scanliq.com/zaman/kac-gun-yasadim/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Scanliq Time">
+<meta property="og:title" content="Kaç gün yaşadım? | Scanliq Time">
+<meta property="og:description" content="Doğumundan bugüne geçen günler, haftalar ve hayatının haftalarla görünümü.">
+<meta property="og:url" content="https://scanliq.com/zaman/kac-gun-yasadim/">
+<meta property="og:locale" content="tr_TR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F3F0E8">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/assets/time/time.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"Kaç gün yaşadım hesaplayıcı","url":"https://scanliq.com/zaman/kac-gun-yasadim/","applicationCategory":"UtilitiesApplication","operatingSystem":"Tarayıcı","inLanguage":"tr","isAccessibleForFree":true,"publisher":{"@id":"https://scanliq.com/#org"}},
+{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Scanliq Time","item":"https://scanliq.com/"},{"@type":"ListItem","position":2,"name":"Kaç gün yaşadım","item":"https://scanliq.com/zaman/kac-gun-yasadim/"}]},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Kaç gün yaşadığımı nasıl hesaplarım?","acceptedAnswer":{"@type":"Answer","text":"Doğum tarihinden bugüne kadar geçen takvim günlerini say. Bu araç bunu artık yıllar dahil otomatik yapar: doğum tarihini girmen yeterli."}},
+{"@type":"Question","name":"Artık yıllar hesaba katılıyor mu?","acceptedAnswer":{"@type":"Answer","text":"Evet. Hesap gerçek takvim üzerinden yapıldığı için her 29 Şubat bir gün olarak sayılır."}},
+{"@type":"Question","name":"10.000. günüm ne zaman?","acceptedAnswer":{"@type":"Answer","text":"Doğum tarihine 10.000 gün eklenerek bulunur. Bu herkes için 27 yaş 4 aya denk gelir; hangi güne düştüğü doğum tarihine göre değişir ve araç kesin tarihi gösterir."}},
+{"@type":"Question","name":"29 Şubat'ta doğanların doğum günü nasıl hesaplanıyor?","acceptedAnswer":{"@type":"Answer","text":"Artık olmayan yıllarda doğum günü 28 Şubat kabul edilir. Gün sayısı bundan etkilenmez."}},
+{"@type":"Question","name":"Hayat takvimindeki kalan haftalar bir tahmin mi?","acceptedAnswer":{"@type":"Answer","text":"Hayır. Kalan haftalar senin seçtiğin bir senaryoya göre hesaplanır; kişisel bir ömür tahmini değildir. Türkiye ortalaması seçeneği TÜİK'in Hayat Tabloları 2023-2025 verisindeki 78,5 yıllık doğuşta beklenen yaşam süresini kullanır."}}
+]}]}</script>
+<script src="/app-bridge.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="mark" href="/">Scanliq <span>Time</span></a>
+  <nav aria-label="Araçlar">
+    <a href="/zaman/kac-gun-yasadim/" aria-current="page">Kaç gün yaşadım</a>
+    <a href="/zaman/zaman-maliyeti/">Zaman <span class="long">maliyeti</span></a>
+  </nav>
+</header>
+
+<main>
+  <section class="tool-head">
+    <p class="crumbs"><a href="/">Scanliq Time</a> / Kaç gün yaşadım</p>
+    <h1>Kaç gün yaşadım?</h1>
+    <p class="lede">Doğum tarihini gir; geçen günleri, haftaları ve hayatının haftalarla görünümünü hemen gör.</p>
+
+    <form class="dob" id="dob" novalidate>
+      <fieldset style="border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end">
+        <legend>Doğum tarihin</legend>
+        <div class="field"><label for="gun">Gün</label><input class="w-2" id="gun" name="gun" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="bday-day" placeholder="12"></div>
+        <div class="field"><label for="ay">Ay</label>
+          <select class="w-sel" id="ay" name="ay" autocomplete="bday-month">
+            <option value="">Seç</option><option value="1">Ocak</option><option value="2">Şubat</option><option value="3">Mart</option><option value="4">Nisan</option><option value="5">Mayıs</option><option value="6">Haziran</option><option value="7">Temmuz</option><option value="8">Ağustos</option><option value="9">Eylül</option><option value="10">Ekim</option><option value="11">Kasım</option><option value="12">Aralık</option>
+          </select></div>
+        <div class="field"><label for="yil">Yıl</label><input class="w-4" id="yil" name="yil" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="bday-year" placeholder="1990"></div>
+        <button class="go" type="submit">Hesapla</button>
+      </fieldset>
+      <p class="err" role="alert"></p>
+    </form>
+  </section>
+
+  <section class="results" id="results" hidden aria-labelledby="days-read">
+    <p class="big-read num" id="days-read"></p>
+    <p class="big-cap" id="days-cap"></p>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="life">
+      <div class="life-head">
+        <h2>Hayatın haftalarla</h2>
+        <div class="chips" role="group" aria-label="Takvim uzunluğu">
+          <button type="button" class="chip" data-years="78.5" aria-pressed="true">Türkiye ortalaması (78,5 yıl)</button>
+          <button type="button" class="chip" data-years="90" aria-pressed="false">90 yıl</button>
+          <button type="button" class="chip" data-years="100" aria-pressed="false">100 yıl</button>
+        </div>
+      </div>
+      <p class="note" id="life-read"></p>
+      <div class="life-wrap">
+        <canvas class="life-canvas" id="life" role="img" aria-describedby="life-read"></canvas>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+      <div class="life-axis"><span>1. hafta</span><span>26. hafta</span><span>52. hafta</span></div>
+      <p class="note">Kalan haftalar bir tahmin değil, seçtiğin senaryodur. Türkiye ortalaması, toplumun genelini anlatan bir istatistiktir; tek bir kişinin ömrünü söylemez.</p>
+    </div>
+
+    <div class="life">
+      <h2>Dönüm noktaların</h2>
+      <ul class="miles" id="miles"></ul>
+      <p class="note">1 milyar saniye, doğum saatin bilinmediği için gece yarısından sayılır; tarih bir gün oynayabilir.</p>
+    </div>
+
+    <div class="share">
+      <p>Sonucunu paylaş</p>
+      <button type="button" class="go" id="share">Hikâye görseli oluştur</button>
+      <span class="note" id="share-status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section class="explain" aria-labelledby="how">
+    <aside>
+      <b>Bu sayfada</b>
+      <a href="#how">Nasıl hesaplanır?</a><br><a href="#neden">Neden haftalar?</a><br><a href="#ortalama">Türkiye ortalaması neyi anlatır?</a><br><a href="#sss">Sık sorulanlar</a>
+    </aside>
+    <div class="prose">
+      <h2 id="how">Nasıl hesaplanır?</h2>
+      <p>Yaşadığın gün sayısı, doğum tarihinden bugüne kadar geçen takvim günlerinin toplamıdır. Araç bunu gerçek takvim üzerinden sayar; arada kalan her 29 Şubat da bir gün olarak eklenir. Haftalar, gün sayısının yediye bölünmesiyle bulunur.</p>
+      <p class="formula">gün = bugün − doğum tarihi<br>hafta = ⌊gün ÷ 7⌋<br>10.000. gün = doğum tarihi + 10.000 gün</p>
+      <p>Yaş yıl, ay ve gün olarak verilir. Ay hesabında doğduğun günün ayda olmadığı durumlarda (örneğin 31 Ocak doğumlular için şubat) o ayın son günü esas alınır. 29 Şubat doğumluların doğum günü, artık olmayan yıllarda 28 Şubat kabul edilir.</p>
+
+      <h3 id="neden">Neden haftalar?</h3>
+      <p>Bir insan ömrünü haftalarla göstermek, yazar Tim Urban'ın 2014'te Wait But Why'da yayımladığı <a href="https://waitbutwhy.com/2014/05/life-weeks.html" rel="noopener" target="_blank">“Your Life in Weeks”</a> yazısıyla yaygınlaştı. 90 yıllık bir hayat, 52 sütun ve 90 satırlık tek bir sayfaya sığar: 4.680 kare. Yıllar soyut kalır; haftalar ise bir bakışta görülecek kadar somuttur.</p>
+
+      <h3 id="ortalama">Türkiye ortalaması neyi anlatır?</h3>
+      <p>TÜİK'in Hayat Tabloları 2023-2025 verisine göre Türkiye'de doğuşta beklenen yaşam süresi 78,5 yıldır; erkeklerde 75,9, kadınlarda 81,1 yıl. Bu rakam, belli bir dönemde doğan bir kuşağın ortalamasını anlatır. Bugün yaşayan bir yetişkinin beklenen ömrü bu sayıdan farklıdır ve sağlık, yaşam koşulları gibi pek çok etkene bağlıdır. Bu yüzden takvimdeki kalan haftalar yalnızca bir senaryodur.</p>
+
+      <h2 id="sss" style="margin-top:1.4em">Sık sorulanlar</h2>
+      <div class="faq">
+        <details><summary>Kaç gün yaşadığımı nasıl hesaplarım?</summary><p>Doğum tarihinden bugüne kadar geçen takvim günlerini say. Bu araç bunu artık yıllar dahil otomatik yapar: doğum tarihini girmen yeterli.</p></details>
+        <details><summary>Artık yıllar hesaba katılıyor mu?</summary><p>Evet. Hesap gerçek takvim üzerinden yapıldığı için her 29 Şubat bir gün olarak sayılır.</p></details>
+        <details><summary>10.000. günüm ne zaman?</summary><p>Doğum tarihine 10.000 gün eklenerek bulunur. Bu herkes için 27 yaş 4 aya denk gelir; hangi güne düştüğü doğum tarihine göre değişir ve araç kesin tarihi gösterir.</p></details>
+        <details><summary>29 Şubat'ta doğanların doğum günü nasıl hesaplanıyor?</summary><p>Artık olmayan yıllarda doğum günü 28 Şubat kabul edilir. Gün sayısı bundan etkilenmez.</p></details>
+        <details><summary>Hayat takvimindeki kalan haftalar bir tahmin mi?</summary><p>Hayır. Kalan haftalar senin seçtiğin bir senaryoya göre hesaplanır; kişisel bir ömür tahmini değildir. Türkiye ortalaması seçeneği TÜİK'in Hayat Tabloları 2023-2025 verisindeki 78,5 yıllık doğuşta beklenen yaşam süresini kullanır.</p></details>
+      </div>
+
+      <p class="sources" style="margin-top:2em">Kaynaklar: TÜİK, Hayat Tabloları 2023-2025 (<a href="https://www.trthaber.com/haber/turkiye/turkiyede-ortalama-yasam-suresi-785-yila-yukseldi-952480.html" rel="noopener" target="_blank">TRT Haber</a>, <a href="https://www.dha.com.tr/gundem/tuik-dogusta-beklenen-yasam-suresi-78-5-yil-oldu-2917718" rel="noopener" target="_blank">DHA</a>). Tim Urban, <a href="https://waitbutwhy.com/2014/05/life-weeks.html" rel="noopener" target="_blank">Your Life in Weeks</a>, Wait But Why, 2014. Son kontrol: Aralık 2026.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <a class="mark" href="/">Scanliq <span>Time</span></a>
+  <span>Hesaplamalar tarayıcında yapılır. Doğum tarihin bize gönderilmez.</span>
+  <a href="/gizlilik.html">Gizlilik</a>
+</footer>
+
+<script src="/assets/time/engine.js?v=1"></script>
+<script src="/assets/time/ui.js?v=1"></script>
+<script>
+(function () {
+  var U = window.STUI, E = window.STime;
+  var cv = document.getElementById('life'), tip = document.getElementById('tip');
+  var cur = { birth: null, s: null, years: 78.5, progress: 1 };
+  function rows() { return Math.ceil(cur.years); }
+  function lived() { return cur.s ? cur.s.lifeGrid.fullYears * 52 + cur.s.lifeGrid.weekInYear : 0; }
+  function draw() { U.drawLife(cv, { years: rows(), lived: lived(), progress: cur.progress, current: cur.progress >= 1, decade: true }); }
+
+  function stat(v, k) { return '<div class="stat"><div class="v">' + v + '</div><div class="k">' + k + '</div></div>'; }
+  function relDays(n) { return n === 0 ? 'bugün' : (n > 0 ? U.NF.format(n) + ' gün sonra' : U.NF.format(-n) + ' gün önce'); }
+
+  function render(b, animate) {
+    var t = U.today();
+    cur.birth = b; cur.s = E.lifeStats(b, t, cur.years);
+    var s = cur.s, a = s.age, nb = s.nextBirthday;
+    document.getElementById('results').hidden = false;
+    document.getElementById('days-read').textContent = U.NF.format(s.days);
+    document.getElementById('days-cap').textContent = 'gündür bu dünyadasın. ' + U.fmtDate(b) + ', bir ' + U.DAYS[s.weekday] + ' günüydü.';
+    document.getElementById('stats').innerHTML =
+      stat(a.years + ' yıl ' + a.months + ' ay ' + a.days + ' gün', 'Tam yaşın') +
+      stat(U.NF.format(s.weeks), 'Hafta' + (s.weeksRemainderDays ? ' (+' + s.weeksRemainderDays + ' gün)' : '')) +
+      stat(U.NF.format(s.months), 'Ay') +
+      stat('~' + U.NF.format(s.hoursApprox), 'Saat (yaklaşık)') +
+      stat(nb.daysLeft === 0 ? 'Bugün' : U.NF.format(nb.daysLeft) + ' gün', nb.daysLeft === 0 ? nb.turning + ' yaşına girdin, iyi ki doğdun' : nb.turning + '. yaş gününe kalan');
+    lifeText();
+    var ul = document.getElementById('miles'), nextMarked = false, html = '';
+    s.milestones.forEach(function (m) {
+      var cls = m.past ? 'done' : (!nextMarked && m.kind === 'days' ? 'next' : '');
+      if (cls === 'next') nextMarked = true;
+      var label = m.kind === 'gigasecond' ? '1 milyar sn' : U.NF.format(m.n) + '. gün';
+      html += '<li class="' + cls + '"><span class="n">' + label + '</span><span>' + U.fmtDate(m.date) + '</span><span class="when">' + relDays(m.inDays) + '</span></li>';
+    });
+    ul.innerHTML = html;
+    if (animate) { cur.progress = 0; U.sweep(function (p) { cur.progress = p; draw(); }, 1400); } else { cur.progress = 1; draw(); }
+    if (animate) document.getElementById('results').scrollIntoView({ behavior: U.reduced ? 'auto' : 'smooth', block: 'start' });
+  }
+  function lifeText() {
+    var s = E.lifeStats(cur.birth, U.today(), cur.years); cur.s = s;
+    var sc = s.scenario;
+    document.getElementById('life-read').textContent = 'Her kare bir hafta, her satır bir yıl. ' + (cur.years === 78.5 ? 'Türkiye ortalaması' : cur.years + ' yıllık') + ' senaryoda takvim %' + U.NF1.format(sc.percent) + ' dolu. Önünde ' + U.NF.format(sc.weeksLeft) + ' hafta var.';
+  }
+
+  document.querySelectorAll('.chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      document.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
+      cur.years = parseFloat(c.dataset.years); if (cur.birth) { lifeText(); cur.progress = 1; draw(); }
+    });
+  });
+
+  cv.addEventListener('pointermove', function (e) {
+    var h = U.cellAt(cv, rows(), e.clientX, e.clientY);
+    if (!h) { tip.hidden = true; return; }
+    var i = h.row * 52 + h.col, l = lived();
+    tip.textContent = h.row + '. yaş, ' + (h.col + 1) + '. hafta: ' + (i < l ? 'yaşandı' : (i === l ? 'bu hafta' : 'ileride'));
+    tip.style.left = h.x + 'px'; tip.style.top = h.y + 'px'; tip.hidden = false;
+  });
+  cv.addEventListener('pointerleave', function () { tip.hidden = true; });
+  window.addEventListener('resize', function () { if (cur.birth) draw(); });
+
+  document.getElementById('share').addEventListener('click', function () {
+    var s = cur.s, st = document.getElementById('share-status');
+    st.textContent = 'Görsel hazırlanıyor…';
+    U.shareOrSave({
+      kicker: 'Bugüne kadar',
+      big: U.NF.format(s.days),
+      caption: 'gündür bu dünyadayım.',
+      lines: [U.NF.format(s.weeks) + ' hafta', s.age.years + ' yıl ' + s.age.months + ' ay ' + s.age.days + ' gün'],
+      grid: { years: 90, lived: s.lifeGrid.fullYears * 52 + s.lifeGrid.weekInYear }
+    }, 'scanliq-kac-gun-yasadim.png', function (m) { st.textContent = m; });
+  });
+
+  var saved = U.bindBirthForm(document.getElementById('dob'), function (b) { render(b, true); });
+  if (saved) render(saved, false);
+})();
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DB60YHH4JY"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-DB60YHH4JY');</script>
+</body>
+</html>
