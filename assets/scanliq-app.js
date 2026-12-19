@@ -154,7 +154,9 @@ const T = {
     footerBlog: 'Blog', footerLegal: 'Yasal', footerPrivacy: 'Gizlilik', footerContact: 'İletişim',
     footerCopy: '© 2026 Scanliq',
     errInvalid: 'Geçerli bir URL girin (https:// ile başlamalı).',
-    errFetch: 'Site analiz edilemedi. Bazı siteler CORS kısıtlaması nedeniyle taranamaz.',
+    errFetch: 'Site şu an analiz edilemedi. Biraz sonra tekrar deneyin.',
+    errUnreachable: 'Siteye ulaşılamadı. Adresi kontrol edin; site şu an kapalı ya da yanıt vermiyor olabilir.',
+    errBlocked: 'Bu adres taranamıyor. Herkese açık bir web sitesi adresi girin (örnek: https://siteniz.com).',
     scoreLabels: ['Kritik Eksikler', 'Geliştirme Gerekli', 'Orta Düzey', 'Oldukça İyi', 'Mükemmel'],
     scoreTitles: ['Hazır Değil', 'Zayıf', 'Gelişiyor', 'İyi', 'AI Hazır! 🚀'],
     scoreDescs: [
@@ -296,7 +298,9 @@ const T = {
     footerBlog: 'Blog', footerLegal: 'Legal', footerPrivacy: 'Privacy', footerContact: 'Contact',
     footerCopy: '© 2026 Scanliq',
     errInvalid: 'Please enter a valid URL (must start with https://).',
-    errFetch: 'Could not analyze site. Some sites cannot be scanned due to CORS restrictions.',
+    errFetch: 'The site could not be analyzed right now. Please try again in a moment.',
+    errUnreachable: 'The site could not be reached. Check the address; the site may be down or not responding.',
+    errBlocked: 'This address cannot be scanned. Enter a public website address (for example https://yoursite.com).',
     scoreLabels: ['Critical Issues', 'Needs Work', 'Average', 'Good', 'Excellent'],
     scoreTitles: ['Not Ready', 'Weak', 'Improving', 'Good', 'AI Ready! 🚀'],
     scoreDescs: [
@@ -450,10 +454,9 @@ async function analyzeWithWorker(url) {
     const res = await fetch(`${WORKER_URL}/?url=${encodeURIComponent(url)}`, {
       signal: AbortSignal.timeout(15000)
     });
-    if (res.ok) {
-      const data = await res.json();
-      if (data.success) return data.results;
-    }
+    const data = await res.json().catch(() => null);
+    if (data && data.success) return data.results;
+    if (data && data.error) return { _error: data.error };
   } catch (_) {}
   return null;
 }
@@ -503,8 +506,10 @@ async function runCheck() {
 
   loadEl.classList.remove('active');
 
-  if (!workerResults) {
-    errEl.textContent = t.errFetch; errEl.classList.add('active');
+  if (!workerResults || workerResults._error) {
+    const code = workerResults && workerResults._error;
+    errEl.textContent = code === 'unreachable' ? t.errUnreachable : (code === 'invalid_url' ? t.errBlocked : t.errFetch);
+    errEl.classList.add('active');
     document.getElementById('btn-check').disabled = false;
     document.getElementById('about-section').style.display = 'block';
     document.getElementById('how-section').style.display = 'block';

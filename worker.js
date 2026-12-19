@@ -116,6 +116,93 @@ async function handleContentAnalysis(request, env) {
   return jsonResp({ success: true, result: clean }, 200, headers);
 }
 
+// ── Güvenlik ve robots.txt yardımcıları ───────────────────────────
+const FETCH_TIMEOUT_MS = 8000;
+const MAX_HTML_BYTES = 2 * 1024 * 1024;
+
+// Yalnızca herkese açık http/https adresleri taranır (yerel ağ, localhost, metadata adresleri reddedilir)
+function checkTarget(raw) {
+  let u;
+  try { u = new URL(raw); } catch { return null; }
+  if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+  if (u.username || u.password) return null;
+  if (u.port && u.port !== "80" && u.port !== "443") return null;
+  const h = u.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  if (!h || h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".internal") || !h.includes(".") && !h.includes(":")) return null;
+  const v4 = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (v4) {
+    const [a, b] = [Number(v4[1]), Number(v4[2])];
+    if (a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
+        (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224) return null;
+  }
+  if (h.includes(":")) {
+    if (h === "::1" || h === "::" || /^f[cd]/.test(h) || /^fe[89ab]/.test(h) || h.startsWith("::ffff:")) return null;
+  }
+  return u;
+}
+
+async function fetchT(url, opts = {}) {
+  return fetch(url, { ...opts, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+}
+
+// Yanıt gövdesini en fazla MAX_HTML_BYTES kadar oku
+async function readCapped(res) {
+  if (!res.body) return new Uint8Array(0);
+  const reader = res.body.getReader();
+  const parts = []; let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value); total += value.byteLength;
+    if (total >= MAX_HTML_BYTES) { try { await reader.cancel(); } catch {} break; }
+  }
+  const out = new Uint8Array(Math.min(total, MAX_HTML_BYTES)); let o = 0;
+  for (const p of parts) { const n = Math.min(p.byteLength, out.length - o); out.set(p.subarray(0, n), o); o += n; if (o >= out.length) break; }
+  return out;
+}
+
+// robots.txt'yi RFC 9309'a göre gruplara ayır
+function parseRobots(txt) {
+  const groups = []; let cur = null; let lastWasAgent = false;
+  for (let line of String(txt).split(/\r?\n/)) {
+    line = line.replace(/#.*/, "").trim();
+    const m = line.match(/^([A-Za-z-]+)\s*:\s*(.*)$/);
+    if (!m) continue;
+    const key = m[1].toLowerCase(), val = m[2].trim();
+    if (key === "user-agent") {
+      if (!cur || !lastWasAgent) { cur = { agents: [], rules: [] }; groups.push(cur); }
+      cur.agents.push(val.toLowerCase());
+      lastWasAgent = true;
+    } else if (key === "allow" || key === "disallow") {
+      if (cur) cur.rules.push({ allow: key === "allow", path: val });
+      lastWasAgent = false;
+    } else {
+      lastWasAgent = false;
+    }
+  }
+  return groups;
+}
+
+function patternMatchesRoot(pattern) {
+  if (!pattern) return false;
+  const re = new RegExp("^" + pattern.replace(/[.+?^{}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\\\$$|\$$/, "$"));
+  return re.test("/");
+}
+
+// Ana sayfa ("/") bu bot için engelli mi? En uzun eşleşen kural kazanır; eşitlikte izin verilir.
+function rootBlocked(groups, bot) {
+  const b = bot.toLowerCase();
+  let matched = groups.filter((g) => g.agents.includes(b));
+  if (!matched.length) matched = groups.filter((g) => g.agents.includes("*"));
+  let best = null;
+  for (const g of matched) for (const r of g.rules) {
+    if (!r.path || !patternMatchesRoot(r.path)) continue;
+    const len = r.path.length;
+    if (!best || len > best.len || (len === best.len && r.allow)) best = { len, allow: r.allow };
+  }
+  return !!best && !best.allow;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -144,8 +231,16 @@ export default {
       });
     }
 
+    const target = checkTarget(targetUrl);
+    if (!target) {
+      return new Response(JSON.stringify({ success: false, error: "invalid_url" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     try {
-      const baseUrl = new URL(targetUrl).origin;
+      const baseUrl = target.origin;
       const results = {};
       const UA = { "User-Agent": "Scanliq-Bot/1.0" };
 
@@ -154,56 +249,43 @@ export default {
       let htmlBytes = 0;
       let responseStatusOk = false;
       let xRobotsTag = "";
+      let mainStatus = 0;
       try {
-        const res = await fetch(targetUrl, { headers: UA, redirect: "follow" });
-        const buf = await res.arrayBuffer();
+        const res = await fetchT(target.href, { headers: UA, redirect: "follow" });
+        mainStatus = res.status;
+        const buf = await readCapped(res);
         htmlBytes = buf.byteLength;
         html = new TextDecoder("utf-8", { fatal: false }).decode(buf);
-        results.https = targetUrl.startsWith("https://");
+        // HTTPS: yönlendirmelerden sonra varılan adrese bakılır
+        results.https = (res.url || target.href).startsWith("https://");
         responseStatusOk = res.status === 200;
         xRobotsTag = (res.headers.get("x-robots-tag") || "").toLowerCase();
       } catch {
-        results.https = false;
+        mainStatus = 0;
+      }
+      // Siteye hiç ulaşılamadıysa puan üretme: hatayı açıkça bildir
+      if (!mainStatus || mainStatus >= 500) {
+        return new Response(JSON.stringify({ success: false, error: "unreachable", status: mainStatus || null }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
       }
       results.responseStatusOk = responseStatusOk;
 
       // ── robots.txt ──────────────────────────────────────────────
       let robotsTxt = "";
       try {
-        const res = await fetch(baseUrl + "/robots.txt", { headers: UA });
-        robotsTxt = res.ok ? await res.text() : "";
+        const res = await fetchT(baseUrl + "/robots.txt", { headers: UA });
+        robotsTxt = res.ok ? new TextDecoder("utf-8", { fatal: false }).decode(await readCapped(res)) : "";
         results.robots = res.ok && robotsTxt.length > 5;
       } catch {
         results.robots = false;
       }
 
-      // ── Bot engel tespiti (genişletilmiş) ───────────────────────
-      const lower = robotsTxt.toLowerCase();
-      // Bir botun engellenip engellenmediğini bul.
-      // Dönüş: true = engelli, false = izinli/belirsiz (varsayılan crawl edilebilir)
-      const botBlocked = (bot) => {
-        if (!robotsTxt) return false; // robots yoksa varsayılan: erişilebilir
-        const b = bot.toLowerCase();
-        // Önce spesifik bot kuralını ara
-        let idx = lower.indexOf("user-agent: " + b);
-        if (idx === -1) idx = lower.indexOf("user-agent:" + b);
-        if (idx !== -1) {
-          let end = lower.indexOf("user-agent:", idx + 10);
-          if (end === -1) end = lower.length;
-          const section = lower.substring(idx, end);
-          return /disallow:\s*\/(\s|$)/.test(section);
-        }
-        // Spesifik kural yoksa, User-agent: * bloğunda tüm site engelli mi bak
-        let starIdx = lower.indexOf("user-agent: *");
-        if (starIdx === -1) starIdx = lower.indexOf("user-agent:*");
-        if (starIdx !== -1) {
-          let end = lower.indexOf("user-agent:", starIdx + 10);
-          if (end === -1) end = lower.length;
-          const section = lower.substring(starIdx, end);
-          return /disallow:\s*\/(\s|$)/.test(section);
-        }
-        return false; // hiçbir kural yok → izinli
-      };
+      // ── Bot engel tespiti (RFC 9309 grup mantığı) ───────────────
+      // Bir bot için kendi adıyla yazılmış grup varsa o, yoksa "User-agent: *" grubu geçerlidir.
+      // Aynı grupta birden fazla User-agent satırı olabilir. true = ana sayfa engelli.
+      const robotGroups = parseRobots(robotsTxt);
+      const botBlocked = (bot) => robotsTxt ? rootBlocked(robotGroups, bot) : false;
       const botAllowed = (bot) => !botBlocked(bot);
 
       // Tekil bot sinyalleri
@@ -212,6 +294,7 @@ export default {
       results.chatgptUser  = botAllowed("chatgpt-user");
       results.claudeBot    = botAllowed("claudebot");
       results.claudeUser   = botAllowed("claude-user");
+      results.claudeSearchBot = botAllowed("claude-searchbot");
       results.perplexityBot  = botAllowed("perplexitybot");
       results.perplexityUser = botAllowed("perplexity-user");
       results.googlebot    = botAllowed("googlebot");
@@ -223,14 +306,14 @@ export default {
       // Genel AI bot izinleri — herhangi biri tamamen engelliyse uyarı
       const anyAIBlocked =
         botBlocked("oai-searchbot") || botBlocked("gptbot") || botBlocked("chatgpt-user") ||
-        botBlocked("claudebot") || botBlocked("claude-user") ||
+        botBlocked("claudebot") || botBlocked("claude-user") || botBlocked("claude-searchbot") ||
         botBlocked("perplexitybot") || botBlocked("perplexity-user") ||
         botBlocked("bingbot") || botBlocked("googlebot");
       results.aibots = !anyAIBlocked;
 
       // ── llms.txt ────────────────────────────────────────────────
       try {
-        const res = await fetch(baseUrl + "/llms.txt", { headers: UA });
+        const res = await fetchT(baseUrl + "/llms.txt", { headers: UA });
         const txt = res.ok ? await res.text() : "";
         results.llms = res.ok && txt.length > 5 && !txt.trim().startsWith("<");
       } catch {
@@ -245,13 +328,13 @@ export default {
       }
       if (!sitemapFound) {
         try {
-          const res = await fetch(baseUrl + "/sitemap.xml", { headers: UA, method: "HEAD" });
+          const res = await fetchT(baseUrl + "/sitemap.xml", { headers: UA, method: "HEAD" });
           if (res.status === 200) sitemapFound = true;
         } catch {}
       }
       if (!sitemapFound) {
         try {
-          const res = await fetch(baseUrl + "/sitemap_index.xml", { headers: UA, method: "HEAD" });
+          const res = await fetchT(baseUrl + "/sitemap_index.xml", { headers: UA, method: "HEAD" });
           if (res.status === 200) sitemapFound = true;
         } catch {}
       }
@@ -416,7 +499,7 @@ export default {
       });
 
     } catch (err) {
-      return new Response(JSON.stringify({ error: err.message }), {
+      return new Response(JSON.stringify({ success: false, error: "analysis_failed" }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
