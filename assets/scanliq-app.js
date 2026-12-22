@@ -584,7 +584,7 @@ async function runCheck() {
 
 function showResults(score, checks, t) {
   const tier = score < 30 ? 0 : score < 50 ? 1 : score < 70 ? 2 : score < 85 ? 3 : 4;
-  const colors = ['#ff4d4d','#f5a623','#f5d023','#00b8d9','#00e87a'];
+  const colors = ['#C9302C','#A96A00','#A96A00','#0B7285','#07874E'];
   const color = colors[tier];
   document.documentElement.style.setProperty('--score-color', color);
 
@@ -603,7 +603,7 @@ function showResults(score, checks, t) {
   // Worker eski olabilir (yeni bot alanları gelmeyebilir); bu yüzden
   // yeni bot sinyali yoksa genel "aibots" sinyaline güvenli şekilde düşeriz.
   if (!vis) {
-    const hasNewBots = ('oaiSearchBot' in workerResults) || ('googlebot' in workerResults) || ('bingbot' in workerResults);
+    const hasNewBots = ('oaiSearchBot' in checks) || ('googlebot' in checks) || ('bingbot' in checks);
     if (hasNewBots) {
       // Yeni worker — spesifik bot sinyalleriyle hesapla
       vis = {
@@ -646,7 +646,7 @@ function showResults(score, checks, t) {
   const grid = document.getElementById('checks-grid');
   grid.innerHTML = '';
   const icons = { pass: '✅', fail: '❌' };
-  const barColors = { pass: '#00e87a', fail: '#ff4d4d' };
+  const barColors = { pass: '#07874E', fail: '#C9302C' };
 
   // Kontrol → Kategori eşlemesi (4 kategori)
   const CATS = lang === 'tr' ? {
@@ -670,7 +670,7 @@ function showResults(score, checks, t) {
     schema:'trust', jsonld:'trust', structuredDataValidBasic:'trust', og:'trust',
     ogimage:'trust', favicon:'trust'
   };
-  const catColor = (pct) => pct >= 70 ? '#00e87a' : pct >= 40 ? '#f5a623' : '#ff4d4d';
+  const catColor = (pct) => pct >= 70 ? '#07874E' : pct >= 40 ? '#A96A00' : '#C9302C';
 
   // Kontrolleri kategorilere ayır
   const grouped = { crawl:[], geo:[], seo:[], trust:[] };
@@ -693,6 +693,7 @@ function showResults(score, checks, t) {
 
     const group = document.createElement('div');
     group.className = 'cat-group';
+    group.dataset.cat = catKey;
     group.innerHTML = `
       <div class="cat-head">
         <span class="cat-name">${CATS[catKey].icon} ${CATS[catKey].name}</span>
@@ -715,6 +716,8 @@ function showResults(score, checks, t) {
         : '';
       const card = document.createElement('div');
       card.className = 'check-card';
+      card.dataset.key = key;
+      card.dataset.pass = data.pass ? '1' : '0';
       card.innerHTML = `
         <div class="check-head">
           <span class="check-title">${info.title}</span>
@@ -786,6 +789,7 @@ function showResults(score, checks, t) {
   results.style.display = 'block';
   results.classList.add('active');
   results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.dispatchEvent(new CustomEvent('scanliq:results'));
 }
 
 // ============================================================
@@ -1588,7 +1592,7 @@ async function openHistory() {
     listEl.innerHTML = '';
     docs.forEach(({ id, data }) => {
       const date = data.createdAt?.toDate ? data.createdAt.toDate().toLocaleDateString(lang==='tr'?'tr-TR':'en-US') : '';
-      const scoreColor = data.score >= 80 ? '#00e87a' : data.score >= 50 ? '#ffb84d' : '#ff6b6b';
+      const scoreColor = data.score >= 80 ? '#07874E' : data.score >= 50 ? '#A96A00' : '#C9302C';
       const item = document.createElement('div');
       item.className = 'history-item';
       item.innerHTML = `
@@ -1642,4 +1646,5 @@ function resetAll() {
   document.getElementById('how-section').style.display = 'block';
   document.getElementById('stats-bar').style.display = 'flex';
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.dispatchEvent(new CustomEvent('scanliq:reset'));
 }

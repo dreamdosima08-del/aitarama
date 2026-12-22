@@ -59,15 +59,15 @@ function escHtml(s) {
 function renderResult(r) {
   const score = Math.max(0, Math.min(100, r.score || 0));
   const tier = score < 40 ? 'bad' : score < 70 ? 'warn' : 'good';
-  const colors = { bad:'#ff6b6b', warn:'#f5a623', good:'#00e87a' };
+  const colors = { bad:'#C9302C', warn:'#A96A00', good:'#07874E' };
   const titles = { bad:'Geliştirilmeli', warn:'İyi Yolda', good:'Kaynak Gösterilmeye Hazır' };
   const col = colors[tier];
 
   let html = '';
   // Skor kartı
   html += '<div class="ca-score-card">';
-  html += '<div class="ca-score-circle" style="background:conic-gradient(' + col + ' ' + (score*3.6) + 'deg, rgba(255,255,255,0.06) 0deg);">';
-  html += '<div style="position:absolute;inset:8px;background:#020807;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;">';
+  html += '<div class="ca-score-circle" style="background:conic-gradient(' + col + ' ' + (score*3.6) + 'deg, #E2E7EE 0deg);">';
+  html += '<div style="position:absolute;inset:8px;background:#ffffff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;">';
   html += '<span class="ca-score-num" style="color:' + col + '">' + score + '</span>';
   html += '<span class="ca-score-label">CITATION</span></div></div>';
   html += '<div class="ca-score-text"><h3 style="color:' + col + '">' + titles[tier] + '</h3><p>' + escHtml(r.verdict) + '</p></div>';
